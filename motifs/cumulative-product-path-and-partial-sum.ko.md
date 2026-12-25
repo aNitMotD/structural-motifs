@@ -44,18 +44,18 @@ $$
 완전수는 자기 자신을 제외한 양의 약수의 합이 자기 자신과 같은 수이다.
 
 $$
-\sum_{\substack{d\mid N\\d<N}}d=N
+\sum_{d\mid N,\ d\lt N}d=N
 $$
 
 예를 들어 $6=1+2+3$이다.
 
-여기서 연결되는 구조는 완전수의 등식 자체가 아니라 **최종값인 자기 자신을 제외한 원소들을 합산하는 관계** 이다.
+여기서 연결되는 구조는 완전수의 등식 자체가 아니라 **최종값인 자기 자신을 제외한 원소들을 합산하는 관계**이다.
 
 이를 앞서 구성한 누적곱 경로의 부분집합 $B$에 연결하면 다음과 같다.
 
 $$
-B\subseteq\{d:d\mid N\},\qquad
-S=\sum_{x\in B\setminus\{N\}}x
+B\subseteq\lbrace d:d\mid N\rbrace,\qquad
+S=\sum_{x\in B\setminus\lbrace N\rbrace}x
 $$
 
 이때 합산 대상은 약수 집합 전체가 아니라 선택된 경로에 해당하는 부분집합이며, $S=N$일 필요는 없다.
