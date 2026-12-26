@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="345" viewBox="0 0 700 345" role="img" aria-labelledby="title">
+<title id="title">남매끼리 매칭과 친척끼리 매칭</title>
+<desc>같은 하위 트리에서 연결한 경우 상위 정점이 미색칠 상태이며, 서로 다른 하위 트리를 연결하면 전체 정점을 색칠할 수 있는 예시.</desc>
+<rect width="700" height="345" fill="white"/>
+<g font-family="Noto Sans CJK KR, Malgun Gothic, sans-serif" text-anchor="middle" fill="#222">
+<svg viewBox="0 0 160 160" x="25" y="8" width="300" height="280">
+      <path d="M80 25 L40 70 M80 25 L120 70" stroke="#999" stroke-width="2.5" stroke-dasharray="4 4" fill="none"/>
+      <path d="M15 125 L40 70 L65 125" stroke="#3978d4" stroke-width="3" fill="none"/>
+      <path d="M95 125 L120 70 L145 125" stroke="#e19a39" stroke-width="3" fill="none"/>
+      <circle cx="80" cy="25" r="7" stroke="#999" fill="#999" fill-opacity=".15"/>
+      <circle cx="40" cy="70" r="7" fill="#3978d4"/>
+<circle cx="15" cy="125" r="7" fill="#3978d4"/>
+<circle cx="65" cy="125" r="7" fill="#3978d4"/>
+      <circle cx="120" cy="70" r="7" fill="#e19a39"/>
+<circle cx="95" cy="125" r="7" fill="#e19a39"/>
+<circle cx="145" cy="125" r="7" fill="#e19a39"/>
+    </svg>
+<svg viewBox="0 0 160 160" x="375" y="8" width="300" height="280">
+      <path d="M15 125 L40 70 L80 25 L120 70 L145 125" stroke="#3978d4" stroke-width="6" fill="none"/>
+      <path d="M65 125 L40 70 L80 25 L120 70 L95 125" stroke="#e19a39" stroke-width="2.5" fill="none"/>
+      <circle cx="15" cy="125" r="7" fill="#3978d4"/>
+<circle cx="145" cy="125" r="7" fill="#3978d4"/>
+      <circle cx="65" cy="125" r="7" fill="#e19a39"/>
+<circle cx="95" cy="125" r="7" fill="#e19a39"/>
+<circle cx="40" cy="70" r="7" fill="#e19a39"/>
+<circle cx="80" cy="25" r="7" fill="#e19a39"/>
+<circle cx="120" cy="70" r="7" fill="#e19a39"/>
+    </svg>
+<text x="175" y="302" font-size="17" font-weight="600">남매끼리 매칭</text>
+<text x="175" y="327" font-size="15">상위 정점 미색칠</text>
+<text x="525" y="302" font-size="17" font-weight="600">친척끼리 매칭</text>
+<text x="525" y="327" font-size="15">전체 정점 색칠 완료</text>
+</g>
+</svg>
