@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="650" viewBox="0 0 700 650" role="img" aria-labelledby="title desc">
+<title id="title">분배 시스템</title>
+<desc id="desc">리프 노드 분배 시스템을 참조한 추상 모델</desc>
+<!-- 당시 대화의 원본 SVG 도형을 정적 SVG로 변환. 반복 구문을 펼치고 설명 문구와 캡션을 배치함. -->
+<rect width="700" height="650" fill="white"/>
+<g fill="#171717" font-family="Noto Sans CJK KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+<text x="17" y="30" font-size="20" font-weight="700">분배 시스템</text>
+<text x="17" y="61" font-size="14">사이클을 분배 단위로 추상화하되, 사이클 사이의 연결 정점과 간선 정보를 유지한다.</text>
+<svg viewBox="0 0 340 225" x="65" y="82" width="570" height="377">
+    <g stroke="#171717" stroke-width="2" fill="none">
+      <path d="M170 25 L80 90 M170 25 L260 90"/>
+      <path d="M80 90 L35 175 M80 90 L125 175 M260 90 L215 175 M260 90 L305 175"/>
+    </g>
+    <circle cx="170" cy="25" r="9" fill="#171717"/>
+    <circle cx="80" cy="90" r="23" fill="#579bc5" fill-opacity=".15" stroke="#579bc5" stroke-width="2"/>
+      <text x="80" y="95" fill="#171717" font-size="12" text-anchor="middle" paint-order="stroke fill" stroke="#edf5fa" stroke-width="2.5" stroke-linejoin="round">C1</text>
+<circle cx="260" cy="90" r="23" fill="#579bc5" fill-opacity=".15" stroke="#579bc5" stroke-width="2"/>
+      <text x="260" y="95" fill="#171717" font-size="12" text-anchor="middle" paint-order="stroke fill" stroke="#edf5fa" stroke-width="2.5" stroke-linejoin="round">C2</text>
+    <circle cx="35" cy="175" r="7" fill="#d69b48"/>
+<circle cx="125" cy="175" r="7" fill="#d69b48"/>
+<circle cx="215" cy="175" r="7" fill="#d69b48"/>
+<circle cx="305" cy="175" r="7" fill="#d69b48"/>
+    <g fill="#171717" font-size="12" text-anchor="middle">
+      <text x="170" y="12">기준 정점</text>
+      <text x="170" y="95">분배 단위</text>
+      <text x="170" y="207">말단 또는 추가 연결 구조</text>
+    </g>
+  </svg>
+<text x="350" y="485" font-size="12" text-anchor="middle" fill="#555555">리프 노드 분배 시스템을 참조한 추상 모델</text>
+<text x="17" y="525" font-size="14">선인장 그래프의 입력 보장으로 인해 독립적으로 분기된 경로가 다시 결합하여 기존 사이클의 간선을</text>
+<text x="17" y="548" font-size="14">공유하는 경우는 배제된다.</text>
+<text x="17" y="583" font-size="14">따라서 사이클 내부의 순환 구조와 사이클 사이의 분배 구조를 분리하여 관리할 수 있다.</text>
+<text x="17" y="617" font-size="14">재귀 호출은 필수로 사용하지 않는다.</text>
+</g>
+</svg>

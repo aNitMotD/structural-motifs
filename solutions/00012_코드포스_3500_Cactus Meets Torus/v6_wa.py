@@ -1,0 +1,364 @@
+# Codeforces 1773C — Cactus Meets Torus / v6
+# 종이접기에서 본 토러스 경계 연결과 리프 노드의 대칭쌍, 사용자 제안의 존재 플래그를 결합한 양측 상태 모델. 국소 가설이며 감김이나 실제 좌표를 계산하지 않음.
+# 원본 실행 로직 보존; 문제 탐색 모티브와 당시의 판별 가설을 주석으로 기록.
+
+import sys
+
+
+# 공유 정점으로 연결된 사이클 그룹의 중복 소속 무결성을 검사한다. V=Σℓ-(k-g)는 공간 배치 가능성의 판별식이 아니다.
+def overlap_summary(k, memberships, group_ids=None):
+    """Cycle membership counts; components linked by shared vertices only.
+
+    In a cactus, unique = total - (k - groups). This is an integrity
+    identity, not a torus embeddability criterion.
+    """
+    parent = list(range(k))
+    size = [1] * k
+    groups = k
+    unique = total = shared = max_membership = 0
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for ids in memberships:
+        d = len(ids)
+        if not d:
+            continue
+        unique += 1
+        total += d
+        max_membership = max(max_membership, d)
+        if d < 2:
+            continue
+        shared += 1
+        a = find(ids[0])
+        for j in range(1, d):
+            b = find(ids[j])
+            if a != b:
+                if size[a] < size[b]:
+                    a, b = b, a
+                parent[b] = a
+                size[a] += size[b]
+                groups -= 1
+    duplicate = total - unique
+    if group_ids is not None:
+        dense = {}
+        for cid in range(k):
+            root = find(cid)
+            group_ids.append(dense.setdefault(root, len(dense)))
+    return {
+        'cycles': k, 'groups': groups, 'total_cycle_vertices': total,
+        'unique_cycle_vertices': unique, 'duplicate_memberships': duplicate,
+        'shared_vertices': shared, 'max_membership': max_membership,
+        'integrity': duplicate == k - groups,
+    }
+
+
+
+# 대칭 경계의 후보 상태를 비트셋으로 관리한다. 실제 감김은 측정하지 않는다.
+def boundary_states(demand):
+    """Possible side-occupancy masks for distinct parallel contact demands.
+
+    Bit 0 = positive side, bit 1 = negative side. The returned integer is
+    itself a bitset of possible masks: e.g. 0b0110 means {01, 10}.
+    Opposite sides have equal absolute weight and opposite signed weight.
+    This is a candidate allocation, NOT a measured winding number.
+    """
+    states = 1  # 초기에는 빈 점유 마스크가 가능하다.
+    for _ in range(min(demand, 3)):
+        next_states = 0
+        for mask in range(4):
+            if states & (1 << mask):
+                for side in (1, 2):
+                    if not mask & side:
+                        next_states |= 1 << (mask | side)
+        states = next_states
+    return states
+
+
+# 수요는 0, 1, 2, 3 이상으로 구분하면 된다.
+BOUNDARY_STATES = tuple(boundary_states(d) for d in range(4))
+
+def solve_case(n, paths, stats=None):
+    # 1. 입력 라인별 임시 매핑, 등장 상태 및 간선 구성
+    adj = [[] for _ in range(n + 1)]
+    edges = []
+    cycle_of_edge = []
+    cycles = []
+    cycle_vertices = []
+    line_shared_vertices = line_duplicate_memberships = line_cycles = 0
+    line_group_count = line_cycle_vertex_count = 0
+    seen = bytearray(n + 1)
+    parity = bytearray(n + 1)
+    unique_count = 0
+
+    def register_cycle(eids):
+        cid = len(cycles)
+        cycles.append(eids)
+        vertices = set()
+        for eid in eids:
+            cycle_of_edge[eid] = cid
+            vertices.update(edges[eid])
+        cycle_vertices.append(vertices)
+
+    for s, path in paths:
+        line_count = 0
+        first_cycle = len(cycles)
+        stack = []
+        stack_edges = []
+        pos = {}
+        prev = None
+        for v in path:
+            line_count += 1
+            parity[v] ^= 1
+            if not seen[v]:
+                seen[v] = 1
+                unique_count += 1
+            if prev is None:
+                pos[v] = 0
+                stack.append(v)
+            else:
+                eid = len(edges)
+                edges.append((prev, v))
+                cycle_of_edge.append(-1)
+                adj[prev].append((v, eid))
+                adj[v].append((prev, eid))
+                stack_edges.append(eid)
+                if v in pos:
+                    # 다른 입력 위치에서 같은 정점에 도달: 사이클
+                    k = pos[v]
+                    register_cycle(stack_edges[k:])
+                    for u in stack[k + 1:]:
+                        del pos[u]
+                    del stack[k + 1:]
+                    del stack_edges[k:]
+                else:
+                    pos[v] = len(stack)
+                    stack.append(v)
+            prev = v
+        if line_count != s:
+            return False
+        # v3: 라인 안에서 완성된 사이클만 별도로 집계한다.
+        k = len(cycles) - first_cycle
+        if k:
+            local = {}
+            for cid in range(first_cycle, len(cycles)):
+                for v in cycle_vertices[cid]:
+                    local.setdefault(v, []).append(cid - first_cycle)
+            summary = overlap_summary(k, local.values())
+            if not summary['integrity']:
+                return False
+            line_cycles += k
+            line_group_count += summary['groups']
+            line_cycle_vertex_count += summary['unique_cycle_vertices']
+            line_shared_vertices += summary['shared_vertices']
+            line_duplicate_memberships += summary['duplicate_memberships']
+        # 남은 경로는 아직 비사이클로 확정하지 않는다.
+
+    if stats is not None:
+        stats['line'] = {
+            'cycles': line_cycles, 'groups': line_group_count,
+            'unique_cycle_vertices_sum': line_cycle_vertex_count,
+            'shared_vertices_sum': line_shared_vertices,
+            'duplicate_memberships': line_duplicate_memberships,
+        }
+        stats['input_unique_vertices'] = unique_count
+
+    if n == 1:
+        if stats is not None:
+            stats['global'] = overlap_summary(0, ())
+            stats['cross_line_cycles'] = 0
+            stats['shared_by_vertex'] = {}
+        return not edges
+    if unique_count != n:
+        return False
+
+    # 2. 다른 입력 라인에 걸친 사이클 보완 (비재귀 탐색)
+    depth = [-1] * (n + 1)
+    parent = [0] * (n + 1)
+    parent_edge = [-1] * (n + 1)
+    for root in range(1, n + 1):
+        if depth[root] != -1:
+            continue
+        depth[root] = 0
+        stack = [(root, 0)]
+        while stack:
+            u, i = stack[-1]
+            if i == len(adj[u]):
+                stack.pop()  # 말단/완료 상태 복귀
+                continue
+            stack[-1] = (u, i + 1)
+            v, eid = adj[u][i]
+            if cycle_of_edge[eid] != -1 or eid == parent_edge[u]:
+                continue
+            if depth[v] == -1:
+                depth[v] = depth[u] + 1
+                parent[v] = u
+                parent_edge[v] = eid
+                stack.append((v, 0))
+            elif depth[v] < depth[u]:
+                eids = [eid]
+                x = u
+                while x != v:
+                    eids.append(parent_edge[x])
+                    x = parent[x]
+                register_cycle(eids)
+
+    # 3. 사이클 대표 ID 및 공유 정점 기록
+    memberships = [[] for _ in range(n + 1)]
+    for cid, vertices in enumerate(cycle_vertices):
+        for v in vertices:
+            memberships[v].append(cid)
+    del cycle_vertices
+
+    # v3: 라인 간 사이클까지 포함한 전역 공유 카운트.
+    group_ids = []
+    summary = overlap_summary(len(cycles), memberships, group_ids)
+    if not summary['integrity']:
+        return False
+    if stats is not None:
+        stats['global'] = summary
+        stats['cross_line_cycles'] = len(cycles) - line_cycles
+        stats['shared_by_vertex'] = {
+            v: len(ids) for v, ids in enumerate(memberships) if len(ids) > 1
+        }
+
+    # 4. v5: 공유 정점으로 결합된 사이클들을 그룹으로 매핑한다.
+    # 사이클 ID는 보존하고, 실제 접점과 그룹 분배는 별도 누적한다.
+    k = len(cycles)
+    g = summary['groups']
+    group_of_vertex = [-1] * (n + 1)
+    group_size = [0] * g
+    group_distribution = [0] * g
+    shared_sites = [0] * k
+    cycle_external_sites = [0] * k
+    boundary_demands = [0] * k
+    external_site = bytearray(n + 1)
+    done = bytearray(n + 1)
+    valid_count = 0
+    for v in range(1, n + 1):
+        ids = memberships[v]
+        if not ids:
+            continue
+        gid = group_ids[ids[0]]
+        group_of_vertex[v] = gid
+        group_size[gid] += 1
+        done[v] = 1
+        valid_count += 1
+        if len(ids) > 1:
+            for cid in ids:
+                shared_sites[cid] += 1
+
+    # 사이클 정점끼리 직접 연결하는 비사이클 간선.
+    for eid, (u, v) in enumerate(edges):
+        if cycle_of_edge[eid] != -1:
+            continue
+        a, b = group_of_vertex[u], group_of_vertex[v]
+        if a != -1 and b != -1 and a != b:
+            group_distribution[a] += 1
+            group_distribution[b] += 1
+            external_site[u] = external_site[v] = 1
+
+    terminal_components = 0
+    multi_attachment_components = 0
+    for root in range(1, n + 1):
+        if done[root]:
+            continue
+        done[root] = 1
+        stack = [root]
+        count = 0
+        attachment_vertices = set()
+        while stack:
+            u = stack.pop()
+            count += 1
+            for v, eid in adj[u]:
+                if group_of_vertex[v] != -1:
+                    attachment_vertices.add(v)
+                elif not done[v]:
+                    done[v] = 1
+                    stack.append(v)
+        # v4 말단 처리 유지. 동일 접점의 사이클 소속 수는 세지 않는다.
+        if len(attachment_vertices) <= 1:
+            terminal_components += 1
+            valid_count += count
+            continue
+        multi_attachment_components += 1
+        groups = {group_of_vertex[v] for v in attachment_vertices}
+        if len(groups) <= 2:
+            valid_count += count
+            if len(groups) == 2:
+                for gid in groups:
+                    group_distribution[gid] += 1
+                for v in attachment_vertices:
+                    external_site[v] = 1
+        # 세 그룹 이상에 연결된 외부 성분은 v1 가설에 따라 무효.
+
+    # 정점 -> 사이클 역매핑: 각 사이클의 외부 접점/공유 접점 수.
+    # 접점은 진단용이고, 소속 수를 공간 수로 직접 해석하지 않는다.
+    for v in range(1, n + 1):
+        if external_site[v]:
+            for cid in memberships[v]:
+                cycle_external_sites[cid] += 1
+
+    # v5 가설: 서로 정점을 공유하지 않는 그룹 간 분배는 양쪽으로 제한.
+    # 그룹 안의 사이클 배치 자체는 별도의 미확정 문제로 남긴다.
+    for gid, count in enumerate(group_distribution):
+        if count > 2:
+            valid_count -= group_size[gid]
+
+    # v6: 토러스의 양측을 대칭적 할당 상태로 사용한다. 서로 다른 공유 그룹의 비분리 사이클은 정점을 공유하지 않으므로 g >= 2이면 동일한 비방향성 기울기가 강제된다.
+    # 평행 집합에서는 사이클의 인접 양측만 사용한다는 가설을 적용한다. 서로 다른 공유점과 비공유점 외부 사이클은 각각 인접 자리 수요이다. 공유점 외부 연결은 중복 집계하지 않는다. 단일 그룹은 횡단 배치 가능성을 남겨 v5 판정을 유지한다.
+    for v in range(1, n + 1):
+        ids = memberships[v]
+        if len(ids) > 1 or (ids and external_site[v]):
+            for cid in ids:
+                boundary_demands[cid] += 1
+    boundary_candidates = [BOUNDARY_STATES[min(d, 3)] for d in boundary_demands]
+    boundary_conflicts = [cid for cid, mask in enumerate(boundary_candidates) if not mask]
+    # 정점 카운터는 그대로 유지한다. 경계 배치 가능성은 정점 수의 인위적 차감 대신 별도 게이트로 판별한다.
+    v5_valid_count = valid_count
+    boundary_ok = not (g >= 2 and boundary_conflicts)
+
+    if stats is not None:
+        stats['terminal_components'] = terminal_components
+        stats['multi_attachment_components'] = multi_attachment_components
+        stats['cycle_group_ids'] = group_ids
+        stats['group_distribution'] = group_distribution
+        stats['cycle_shared_sites'] = shared_sites
+        stats['cycle_external_sites'] = cycle_external_sites
+        stats['v5_valid_count'] = v5_valid_count
+        stats['parallel_required'] = g >= 2
+        stats['boundary_demands'] = boundary_demands
+        stats['boundary_candidates'] = boundary_candidates
+        stats['boundary_conflicts'] = boundary_conflicts
+        stats['boundary_ok'] = boundary_ok
+        stats['valid_count'] = valid_count
+    return valid_count == n and boundary_ok
+
+
+def main():
+    read = sys.stdin.buffer.readline
+    answers = []
+    while True:
+        line = read()
+        if not line:
+            break
+        if not line.strip():
+            continue
+        n, m = map(int, line.split())
+        if n == 0 and m == 0:
+            break
+
+        def paths():
+            for _ in range(m):
+                s, *path = map(int, read().split())
+                yield s, path
+
+        answers.append('Yes' if solve_case(n, paths()) else 'No')
+    sys.stdout.write('\n'.join(answers))
+
+
+if __name__ == '__main__':
+    main()

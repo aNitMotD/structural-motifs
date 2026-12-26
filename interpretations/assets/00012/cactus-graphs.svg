@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="790" viewBox="0 0 720 790" role="img" aria-labelledby="title desc">
+<title id="title">선인장 그래프</title>
+<desc id="desc">선인장과 비선인장 그래프의 간선 공유 및 복합 선인장 그래프</desc>
+<!-- 당시 대화의 원본 SVG 도형을 정적 SVG로 변환. 반복 구문을 펼치고 설명 문구와 캡션을 배치함. -->
+<rect width="720" height="790" fill="white"/>
+<g fill="#171717" font-family="Noto Sans CJK KR, Malgun Gothic, Apple SD Gothic Neo, sans-serif">
+<text x="22" y="27" font-size="14" font-weight="600">선인장 그래프(Cactus Graph)는 모든 간선이 최대 하나의 단순 사이클에만 속하는 연결 무방향 그래프야.</text>
+<text x="22" y="56" font-size="14">쉽게 말하면, 트리 구조에 사이클이 추가될 수 있지만, 서로 다른 사이클끼리 간선을 공유하면 안 되는 구조야.</text>
+<svg viewBox="0 0 160 140" x="35" y="75" width="290" height="220">
+        <path d="M80 70 L25 30 L25 110 Z" fill="#579bc5" fill-opacity=".12" stroke="#579bc5" stroke-width="2.5"/>
+        <path d="M80 70 L135 30 L135 110 Z" fill="#d69b48" fill-opacity=".12" stroke="#d69b48" stroke-width="2.5"/>
+        <circle cx="80" cy="70" r="4.5" fill="#171717"/>
+<circle cx="25" cy="30" r="4.5" fill="#171717"/>
+<circle cx="25" cy="110" r="4.5" fill="#171717"/>
+<circle cx="135" cy="30" r="4.5" fill="#171717"/>
+<circle cx="135" cy="110" r="4.5" fill="#171717"/>
+      </svg>
+<svg viewBox="0 0 160 140" x="395" y="75" width="290" height="220">
+        <path d="M80 25 L20 70 L80 115 Z" fill="#579bc5" fill-opacity=".12" stroke="#579bc5" stroke-width="2.5"/>
+        <path d="M80 25 L140 70 L80 115 Z" fill="#d69b48" fill-opacity=".12" stroke="#d69b48" stroke-width="2.5"/>
+        <path d="M80 25 V115" stroke="#dc5050" stroke-width="4"/>
+        <circle cx="80" cy="25" r="4.5" fill="#171717"/>
+<circle cx="20" cy="70" r="4.5" fill="#171717"/>
+<circle cx="80" cy="115" r="4.5" fill="#171717"/>
+<circle cx="140" cy="70" r="4.5" fill="#171717"/>
+      </svg>
+<text x="180" y="312" font-size="15" font-weight="500" text-anchor="middle" fill="#137e3e">선인장 그래프</text>
+<text x="540" y="312" font-size="15" font-weight="500" text-anchor="middle" fill="#be3737">선인장 그래프 아님</text>
+<text x="180" y="335" font-size="12" text-anchor="middle" fill="#555555">정점 하나를 공유함</text>
+<text x="540" y="335" font-size="12" text-anchor="middle" fill="#555555">두 사이클이 붉은 간선을 공유함</text>
+<path d="M22 350 H698" stroke="#dddddd" stroke-width="1"/>
+<svg viewBox="0 0 340 190" x="25" y="365" width="670" height="370">
+    <g fill="#579bc5" fill-opacity=".10" stroke="#579bc5" stroke-width="2">
+      <path d="M20 45 L75 20 L75 80 Z"/>
+      <path d="M120 100 L170 60 L220 100 L170 140 Z"/>
+      <path d="M220 100 L275 45 L320 100 Z"/>
+    </g>
+    <g stroke="#171717" stroke-width="2" fill="none">
+      <path d="M75 80 L120 100 L75 150 L30 150 M170 60 V20 M170 140 L210 175 M320 100 V145"/>
+    </g>
+    <circle cx="20" cy="45" r="4" fill="#171717"/>
+<circle cx="75" cy="20" r="4" fill="#171717"/>
+<circle cx="75" cy="80" r="4" fill="#171717"/>
+<circle cx="120" cy="100" r="4" fill="#171717"/>
+<circle cx="170" cy="60" r="4" fill="#171717"/>
+<circle cx="220" cy="100" r="4" fill="#171717"/>
+<circle cx="170" cy="140" r="4" fill="#171717"/>
+<circle cx="275" cy="45" r="4" fill="#171717"/>
+<circle cx="320" cy="100" r="4" fill="#171717"/>
+<circle cx="75" cy="150" r="4" fill="#171717"/>
+<circle cx="30" cy="150" r="4" fill="#171717"/>
+<circle cx="170" cy="20" r="4" fill="#171717"/>
+<circle cx="210" cy="175" r="4" fill="#171717"/>
+<circle cx="320" cy="145" r="4" fill="#171717"/>
+  </svg>
+<text x="22" y="753" font-size="15" font-weight="600">복합 선인장 그래프</text>
+<text x="22" y="773" font-size="12" fill="#555555">사이클과 일반적인 트리의 가지가 혼재할 수 있음.</text>
+</g>
+</svg>
