@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 355" role="img" aria-labelledby="title desc">
+<title id="title">y = 5x mod 12</title>
+<desc id="desc">A (3,3), B (4,8), C (5,1), D (6,6) form a parallelogram.</desc>
+<rect width="550" height="355" fill="#ffffff"/>
+<g stroke="#e2e8f0">
+<path d="M65 34V310"/>
+<path d="M65 310H341"/>
+<path d="M88 34V310"/>
+<path d="M65 287H341"/>
+<path d="M111 34V310"/>
+<path d="M65 264H341"/>
+<path d="M134 34V310"/>
+<path d="M65 241H341"/>
+<path d="M157 34V310"/>
+<path d="M65 218H341"/>
+<path d="M180 34V310"/>
+<path d="M65 195H341"/>
+<path d="M203 34V310"/>
+<path d="M65 172H341"/>
+<path d="M226 34V310"/>
+<path d="M65 149H341"/>
+<path d="M249 34V310"/>
+<path d="M65 126H341"/>
+<path d="M272 34V310"/>
+<path d="M65 103H341"/>
+<path d="M295 34V310"/>
+<path d="M65 80H341"/>
+<path d="M318 34V310"/>
+<path d="M65 57H341"/>
+<path d="M341 34V310"/>
+<path d="M65 34H341"/>
+</g>
+<path d="M65 34V310H349" fill="none" stroke="#334155" stroke-width="1.5"/>
+<g font-family="system-ui,sans-serif" font-size="11" fill="#475569" text-anchor="middle">
+<text x="65" y="326">0</text>
+<text x="52" y="314">0</text>
+<text x="111" y="326">2</text>
+<text x="52" y="268">2</text>
+<text x="157" y="326">4</text>
+<text x="52" y="222">4</text>
+<text x="203" y="326">6</text>
+<text x="52" y="176">6</text>
+<text x="249" y="326">8</text>
+<text x="52" y="130">8</text>
+<text x="295" y="326">10</text>
+<text x="52" y="84">10</text>
+<text x="341" y="326">12</text>
+<text x="52" y="38">12</text>
+<text x="355" y="314">x</text>
+<text x="65" y="22">y</text>
+</g>
+<circle cx="65" cy="310" r="3.7" fill="#94a3b8"/>
+<circle cx="88" cy="195" r="3.7" fill="#94a3b8"/>
+<circle cx="111" cy="80" r="3.7" fill="#94a3b8"/>
+<circle cx="134" cy="241" r="3.7" fill="#94a3b8"/>
+<circle cx="157" cy="126" r="3.7" fill="#94a3b8"/>
+<circle cx="180" cy="287" r="3.7" fill="#94a3b8"/>
+<circle cx="203" cy="172" r="3.7" fill="#94a3b8"/>
+<circle cx="226" cy="57" r="3.7" fill="#94a3b8"/>
+<circle cx="249" cy="218" r="3.7" fill="#94a3b8"/>
+<circle cx="272" cy="103" r="3.7" fill="#94a3b8"/>
+<circle cx="295" cy="264" r="3.7" fill="#94a3b8"/>
+<circle cx="318" cy="149" r="3.7" fill="#94a3b8"/>
+<polygon points="134,241 157,126 203,172 180,287" fill="#dbeafe" fill-opacity="0.7" stroke="#2563eb" stroke-width="2.4"/>
+<circle cx="134" cy="241" r="5" fill="#1d4ed8"/>
+<text x="125" y="234" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e3a8a" stroke="#fff" stroke-width="4" paint-order="stroke">A</text>
+<circle cx="157" cy="126" r="5" fill="#1d4ed8"/>
+<text x="150" y="117" text-anchor="end" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e3a8a" stroke="#fff" stroke-width="4" paint-order="stroke">B</text>
+<circle cx="180" cy="287" r="5" fill="#1d4ed8"/>
+<text x="189" y="304" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e3a8a" stroke="#fff" stroke-width="4" paint-order="stroke">C</text>
+<circle cx="203" cy="172" r="5" fill="#1d4ed8"/>
+<text x="212" y="166" text-anchor="start" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#1e3a8a" stroke="#fff" stroke-width="4" paint-order="stroke">D</text>
+<g font-family="system-ui,sans-serif" font-size="15" fill="#1e293b"><text x="365" y="73" font-weight="600">y = 5x mod 12</text><text x="365" y="117">A = (3, 3)</text><text x="365" y="139">B = (4, 8)</text><text x="365" y="161">C = (5, 1)</text><text x="365" y="183">D = (6, 6)</text><text x="365" y="225" fill="#1d4ed8">u = (1, 5)</text><text x="365" y="247" fill="#1d4ed8">v = (2, −2)</text><text x="365" y="279">A + u + v = D</text></g></svg>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Modular Flow — 모듈러 좌표 관측기</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1017;--panel:#151c27;--line:#293747;--muted:#9aaabe;--accent:#72d8ff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e8eef7;font:15px/1.5 system-ui,sans-serif}main{max-width:1600px;margin:auto;padding:22px}h1{font-size:23px;margin:0 0 4px}p{margin:0 0 14px;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,300px);gap:20px;align-items:start}.plot{width:100%;aspect-ratio:1;display:block;background:#0b111a;border:1px solid var(--line);border-radius:8px;touch-action:pan-y}.panel{background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:10px}.formula{font:17px/1.5 ui-monospace,monospace;color:var(--accent);overflow-wrap:anywhere;margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stats div{background:var(--bg);padding:9px 8px;border-radius:6px;min-width:0}.stats small{display:block;color:var(--muted)}.stats strong{font:600 19px ui-monospace,monospace;overflow-wrap:anywhere}label{display:block;color:var(--muted);font-size:13px}input,button{font:inherit;color:inherit;border:1px solid var(--line);background:#0e1620;border-radius:6px;padding:9px;min-width:0}input{width:100%;margin:4px 0 9px}button{cursor:pointer;min-height:42px}button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.primary{background:#16445a;border-color:#32718b}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.manual{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.section{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}.note{font-size:12px;color:var(--muted);margin-top:10px}.info{font:13px/1.5 ui-monospace,monospace;color:#b6c8da;min-height:42px;overflow-wrap:anywhere}.check{display:flex;gap:8px;align-items:center;margin:10px 0}.check input{width:auto;margin:0}.check label{font-size:14px}.error{color:#ffc09c;min-height:20px;font-size:13px}.under{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:13px}.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.boards h2{font-size:16px;margin:0 0 8px}.boards>div{min-width:0}.accstats{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0;color:var(--muted);font-size:13px}.accstats strong{color:#e8eef7}.accactions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.accactions button{min-height:34px;padding:5px 10px}.legend{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px}.legend .single{background:#3787ff}.legend .overlap{background:#ff7043}@media(max-width:1050px){.layout{grid-template-columns:1fr}}@media(max-width:600px){.boards{grid-template-columns:1fr}}@media(max-width:760px){main{padding:12px}.layout{grid-template-columns:1fr}.panel{padding:12px}}
+</style></head>
+<body><main><h1>Modular Flow</h1><p>고정된 정사각형 보드에서 현재 모듈러 점 집합과 모든 프레임의 누적 분포를 동시에 관측합니다.</p><div class="layout"><div class="boards"><div><h2>현재 프레임</h2><canvas id="plot" class="plot" aria-label="모듈러 점 집합의 정사각형 좌표 그래프"></canvas><div class="under"><span>원점: 왼쪽 아래 · x/y 동일 배율</span><span id="frame">Frame 0</span></div><div id="point" class="info">점을 가리키거나 클릭하면 실제 좌표를 표시합니다.</div></div><div><h2>누적 프레임</h2><canvas id="accplot" class="plot" aria-label="정규화된 모든 프레임의 누적 점 분포"></canvas><div class="accstats"><span>누적 프레임 <strong id="accframes">0</strong></span><span>누적 점 <strong id="acctotal">0</strong></span><span>최대 중첩 <strong id="accmax">0</strong></span></div><div class="accactions"><button id="clearacc" type="button">누적 초기화</button><span class="legend"><i class="single" aria-hidden="true"></i>1회</span><span class="legend"><i class="overlap" aria-hidden="true"></i>2회 이상 (중첩)</span></div><div id="accinfo" class="info">누적 칸을 가리키면 해당 범위의 점 개수를 표시합니다.</div><div class="note">고정된 600 × 600 표시 격자. 매 프레임의 모든 점을 같은 [0, 1) 좌표계에 누적합니다. 동일 표시 격자에 2개 이상의 점이 누적되면 주황색으로 표시합니다. 중첩 횟수와 관계없이 색상은 일정하며, 시간이 지나도 지워지지 않습니다.</div></div></div><section class="panel"><div id="formula" class="formula">y = (ax + b) mod n</div><div class="stats"><div><small>기울기 a</small><strong id="sa">–</strong></div><div><small>절편 b</small><strong id="sb">–</strong></div><div><small>모듈러 n</small><strong id="sn">–</strong></div></div><div class="row"><button id="toggle" class="primary" type="button">일시정지</button><button id="next" type="button">다음 프레임</button></div><div class="section"><div class="row"><label>n 최소값<input id="lo" type="number" min="1" max="100000" value="10" step="1"></label><label>n 최대값<input id="hi" type="number" min="1" max="100000" value="1000" step="1"></label></div><label>갱신 간격 (ms)<input id="interval" type="number" min="50" max="10000" step="50" value="1000"></label><div class="check"><input id="grid" type="checkbox" checked><label for="grid">격자 표시</label></div><div class="check"><input id="labels" type="checkbox"><label for="labels">점 좌표 표시 (n ≤ 40)</label></div><div id="error" class="error" role="status"></div><div class="note">매 프레임 n을 먼저 무작위로 선택한 뒤 a,b를 각각 0 이상 n 미만에서 선택합니다. 범위 변경은 다음 프레임부터 적용됩니다.</div></div><div class="section"><label>직접 입력 (적용하면 정지)</label><div class="manual"><label>n<input id="mn" type="number" min="1" max="100000" value="10"></label><label>a<input id="ma" type="number" min="0" value="3"></label><label>b<input id="mb" type="number" min="0" value="1"></label></div><button id="apply" type="button" style="width:100%">현재 값으로 보기</button><div class="note">표시 좌표: X=x/n, Y=y/n. 보드 크기는 n에 따라 변하지 않습니다. 모든 점을 그리며, n이 커지면 같은 화면 픽셀에 여러 점이 겹칠 수 있습니다. 관측기 상한 n=100,000.</div></div></section></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), canvas=$('plot'), ctx=canvas.getContext('2d');
+let current={n:10,a:3,b:1}, frame=0, running=true, timer=null, geom=null;
+const acccanvas=$('accplot'), accctx=acccanvas.getContext('2d'), BINS=600;
+const counts=new Float64Array(BINS*BINS);
+const raster=document.createElement('canvas');raster.width=raster.height=BINS;
+const rctx=raster.getContext('2d'), pixels=rctx.createImageData(BINS,BINS);
+let accFrames=0,accTotal=0,accMax=0,accGeom=null;
+function colorCell(i){
+ const c=counts[i], j=i*4;
+ if(!c){pixels.data[j]=11;pixels.data[j+1]=17;pixels.data[j+2]=26;}
+ else if(c===1){pixels.data[j]=55;pixels.data[j+1]=135;pixels.data[j+2]=255;}
+ else {pixels.data[j]=255;pixels.data[j+1]=112;pixels.data[j+2]=67;}
+ pixels.data[j+3]=255;
+}
+function updateAccStats(){ $('accframes').textContent=accFrames.toLocaleString();$('acctotal').textContent=accTotal.toLocaleString();$('accmax').textContent=accMax.toLocaleString(); }
+function addFrame(){
+ const {n,a,b}=current;
+ for(let x=0;x<n;x++){const y=(a*x+b)%n, bx=Math.floor(x*BINS/n),by=Math.floor(y*BINS/n),i=(BINS-1-by)*BINS+bx;const c=++counts[i];if(c>accMax)accMax=c;colorCell(i);}
+ accFrames++;accTotal+=n;updateAccStats();rctx.putImageData(pixels,0,0);drawAcc();
+}
+function drawAcc(){
+ const rect=acccanvas.getBoundingClientRect(),w=rect.width,h=rect.height;if(w<2||h<2)return;
+ const dpr=window.devicePixelRatio||1;acccanvas.width=Math.round(w*dpr);acccanvas.height=Math.round(h*dpr);accctx.setTransform(dpr,0,0,dpr,0,0);
+ const pad=w<400?34:48,size=Math.min(w,h)-2*pad,left=pad,bottom=pad+size;accGeom={left,bottom,size};
+ accctx.fillStyle='#0b111a';accctx.fillRect(0,0,w,h);accctx.imageSmoothingEnabled=false;accctx.drawImage(raster,left,pad,size,size);
+ accctx.font='11px system-ui';accctx.lineWidth=1;
+ for(let i=0;i<=10;i++){const v=i/10,xx=left+size*v,yy=bottom-size*v;if($('grid').checked){accctx.strokeStyle='rgba(100,130,155,.20)';accctx.beginPath();accctx.moveTo(xx,bottom);accctx.lineTo(xx,pad);accctx.moveTo(left,yy);accctx.lineTo(left+size,yy);accctx.stroke();}accctx.fillStyle='#91a6bc';accctx.textAlign='center';accctx.fillText(v.toFixed(1),xx,bottom+17);accctx.textAlign='right';accctx.fillText(v.toFixed(1),left-7,yy+4);}
+ accctx.strokeStyle='#8197aa';accctx.strokeRect(left,pad,size,size);accctx.fillStyle='#c1d0df';accctx.textAlign='center';accctx.fillText('X = x/n',left+size/2,h-5);accctx.textAlign='left';accctx.fillText('Y',7,pad-10);
+}
+function clearAcc(){counts.fill(0);accFrames=accTotal=accMax=0;for(let i=0;i<counts.length;i++)colorCell(i);rctx.putImageData(pixels,0,0);updateAccStats();drawAcc();$('accinfo').textContent='누적 초기화됨. 다음 프레임부터 다시 누적합니다.';}
+function inspectAcc(e){if(!accGeom)return;const r=acccanvas.getBoundingClientRect(),{left,bottom,size}=accGeom,X=(e.clientX-r.left-left)/size,Y=(bottom-(e.clientY-r.top))/size;if(X<0||X>=1||Y<0||Y>=1){$('accinfo').textContent='보드 내부의 칸을 가리키세요.';return;}const bx=Math.floor(X*BINS),by=Math.floor(Y*BINS),c=counts[(BINS-1-by)*BINS+bx];$('accinfo').textContent=`X: ${ (bx/BINS).toFixed(4)}–${((bx+1)/BINS).toFixed(4)} · Y: ${(by/BINS).toFixed(4)}–${((by+1)/BINS).toFixed(4)} · 누적 ${c.toLocaleString()}개`;}
+$('clearacc').addEventListener('click',clearAcc);acccanvas.addEventListener('pointermove',inspectAcc);acccanvas.addEventListener('click',inspectAcc);
+
+const int=(el,min,max)=>{const s=el.value.trim(),v=Number(s);return s!==''&&Number.isInteger(v)&&v>=min&&v<=max?v:null};
+const rand=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+function draw(){
+ const rect=canvas.getBoundingClientRect(), w=rect.width,h=rect.height;if(w<2||h<2)return;
+ const dpr=window.devicePixelRatio||1;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ const pad=w<400?34:48, size=Math.min(w,h)-2*pad, left=pad,bottom=pad+size;geom={left,bottom,size};
+ const {n,a,b}=current;const X=x=>left+size*x/n,Y=y=>bottom-size*y/n;
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b111a';ctx.fillRect(0,0,w,h);
+ ctx.font='11px system-ui';ctx.lineWidth=1;const ticks=Math.min(n,10);
+ for(let i=0;i<=ticks;i++){const v=Math.round(n*i/ticks),xx=X(v),yy=Y(v);if($('grid').checked){ctx.strokeStyle='#233141';ctx.beginPath();ctx.moveTo(xx,bottom);ctx.lineTo(xx,pad);ctx.moveTo(left,yy);ctx.lineTo(left+size,yy);ctx.stroke();}ctx.fillStyle='#91a6bc';ctx.textAlign='center';ctx.fillText(String(v),xx,bottom+17);ctx.textAlign='right';ctx.fillText(String(v),left-7,yy+4);}
+ ctx.strokeStyle='#8197aa';ctx.strokeRect(left,pad,size,size);ctx.fillStyle='#c1d0df';ctx.textAlign='center';ctx.fillText('x',left+size/2,h-5);ctx.textAlign='left';ctx.fillText('y',7,pad-10);
+ const radius=n<=30?4:n<=100?3:n<=1000?1.9:n<=10000?1:0.65;
+ ctx.fillStyle='#72d8ff';ctx.beginPath();for(let x=0;x<n;x++){const y=(a*x+b)%n,px=X(x),py=Y(y);ctx.moveTo(px+radius,py);ctx.arc(px,py,radius,0,Math.PI*2);}ctx.fill();
+ if($('labels').checked&&n<=40){ctx.font='10px ui-monospace,monospace';ctx.fillStyle='#e8eef7';for(let x=0;x<n;x++){const y=(a*x+b)%n;ctx.textAlign=x>n*.72?'right':'left';ctx.fillText(`(${x},${y})`,X(x)+(x>n*.72?-6:6),Y(y)-6);}}
+ $('formula').textContent=`y = (${a}x + ${b}) mod ${n}`;$('sa').textContent=a;$('sb').textContent=b;$('sn').textContent=n;$('frame').textContent=`Frame ${frame.toLocaleString()} · ${n.toLocaleString()}개 점`;
+}
+function randomFrame(){const lo=int($('lo'),1,100000),hi=int($('hi'),1,100000);if(lo===null||hi===null||lo>hi){$('error').textContent='n 범위는 1~100,000이며 최소 ≤ 최대여야 합니다.';return;} $('error').textContent='';const n=rand(lo,hi);current={n,a:rand(0,n-1),b:rand(0,n-1)};frame++;$('point').textContent='점을 가리키거나 클릭하면 실제 좌표를 표시합니다.';draw();addFrame();}
+function schedule(){clearTimeout(timer);if(!running)return;const ms=int($('interval'),50,10000);if(ms===null){$('error').textContent='갱신 간격은 50~10,000ms입니다.';running=false;sync();return;}timer=setTimeout(()=>{randomFrame();schedule();},ms);}
+function sync(){$('toggle').textContent=running?'일시정지':'자동 재생';}
+$('toggle').addEventListener('click',()=>{running=!running;sync();schedule();});$('next').addEventListener('click',()=>{randomFrame();schedule();});$('interval').addEventListener('change',schedule);
+$('grid').addEventListener('change',()=>{draw();drawAcc();});$('labels').addEventListener('change',draw);
+$('apply').addEventListener('click',()=>{const n=int($('mn'),1,100000),a=n===null?null:int($('ma'),0,n-1),b=n===null?null:int($('mb'),0,n-1);if(n===null||a===null||b===null){$('error').textContent='1 ≤ n ≤ 100,000, 0 ≤ a,b < n 조건을 확인하세요.';return;}running=false;sync();schedule();$('error').textContent='';current={n,a,b};frame++;$('point').textContent='점을 가리키거나 클릭하면 실제 좌표를 표시합니다.';draw();addFrame();});
+function inspect(e){if(!geom)return;const r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,{left,bottom,size}=geom,{n,a,b}=current;const x0=Math.round((px-left)*n/size);const span=Math.ceil(9*n/size);let best=null,dist=Infinity;for(let x=Math.max(0,x0-span);x<=Math.min(n-1,x0+span);x++){const raw=a*x+b,y=raw%n,dx=left+size*x/n-px,dy=bottom-size*y/n-py,d=dx*dx+dy*dy;if(d<dist){dist=d;best={x,y,raw};}}if(best&&dist<=100){$('point').textContent=`(${best.x}, ${best.y}) · ${a} × ${best.x} + ${b} = ${best.raw} → mod ${n} = ${best.y}`;}else{$('point').textContent='가까운 점 없음';}}
+canvas.addEventListener('pointermove',inspect);canvas.addEventListener('click',inspect);
+if(typeof ResizeObserver!=='undefined'){new ResizeObserver(draw).observe(canvas);new ResizeObserver(drawAcc).observe(acccanvas);}else{window.addEventListener('resize',()=>{draw();drawAcc();});}
+clearAcc();randomFrame();sync();schedule();
+</script></body></html>

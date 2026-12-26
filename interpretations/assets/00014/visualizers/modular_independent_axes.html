@@ -1,0 +1,22 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Modular Flow — x 고정 관측</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10151d;color:#e8edf4;font:15px system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:22px}h1{font-size:23px;margin:0 0 8px}p{color:#aab8c9;margin:6px 0 16px;line-height:1.6}.controls{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:16px 0 24px}.controls label{display:flex;align-items:center;gap:10px}input{width:130px;accent-color:#53b7ff}output{min-width:2ch;font-variant-numeric:tabular-nums}button{background:#26394e;color:#eef5ff;border:1px solid #456079;border-radius:6px;padding:8px 13px;cursor:pointer}section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}article{min-width:0;border:1px solid #344050;border-radius:9px;background:#151d28;padding:12px}h2{font-size:16px;margin:0 0 4px}svg{width:100%;height:auto;display:block;touch-action:pan-y}.readout{font-size:13px;color:#b5c9df;min-height:20px;font-variant-numeric:tabular-nums}svg text{font-family:system-ui,sans-serif;font-size:10px;fill:#a8b8ca}svg circle{fill:#65c1ff}svg circle:hover{fill:#fff;stroke:#fff;stroke-width:1.5}.custom{max-width:720px;margin:0 auto 22px}@media(max-width:760px){section{grid-template-columns:1fr 1fr}}@media(max-width:500px){section{grid-template-columns:1fr}main{padding:14px}}
+</style><main><h1>모듈러 점 집합 — 가로축 100 고정</h1><p>x의 개수 N = 100 · 0 ≤ x ≤ 99 · y = (ax + b) mod m<br>모듈러 m은 N과 독립적으로 변경. 좌표축은 0~100, 양축의 단위 길이는 동일. 연결선, 누적, 껍질 없음.</p>
+<div class="controls"><label>기울기 a <input id="a" type="range" min="0" max="10" value="3"><output id="av">3</output></label><label>절편 b <input id="b" type="range" min="0" max="10" value="1"><output id="bv">1</output></label><label>모듈러 m <input id="m" type="range" min="2" max="30" value="12"><output id="mv">12</output></label><button id="reset">초기화</button></div>
+<article class="custom"><h2 id="customtitle">직접 관측</h2><svg id="custom" viewBox="0 0 360 360" role="img" aria-label="모듈러 점 좌표"></svg><div class="readout" id="customread">점을 가리키면 실제 좌표 표시</div></article>
+<section id="examples" aria-label="고정 예시"></section></main>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+function add(parent,tag,attrs={},txt=''){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(txt)e.textContent=txt;parent.append(e);return e;}
+function draw(svg,a,b,m,read){svg.replaceChildren();const s=3.05, L=37,B=324;const X=x=>L+x*s,Y=y=>B-y*s;
+add(svg,'rect',{x:L,y:Y(100),width:100*s,height:100*s,fill:'#0d141e',stroke:'#53677d'});
+for(let i=0;i<=100;i+=10){add(svg,'line',{x1:X(i),y1:Y(0),x2:X(i),y2:Y(100),stroke:'#2b384a','stroke-width':.6});add(svg,'line',{x1:X(0),y1:Y(i),x2:X(100),y2:Y(i),stroke:'#2b384a','stroke-width':.6});add(svg,'text',{x:X(i),y:B+15,'text-anchor':'middle'},String(i));add(svg,'text',{x:L-7,y:Y(i)+3,'text-anchor':'end'},String(i));}
+add(svg,'line',{x1:X(0),y1:Y(m),x2:X(100),y2:Y(m),stroke:'#e5a65c','stroke-dasharray':'5 3'});add(svg,'text',{x:X(100)-4,y:Y(m)-4,'text-anchor':'end'},`y = ${m} (상한)`);
+add(svg,'text',{x:X(100),y:B+28,'text-anchor':'end'},'x');add(svg,'text',{x:L-14,y:Y(100)-6},'y');
+for(let x=0;x<100;x++){const raw=a*x+b,y=raw%m;const c=add(svg,'circle',{cx:X(x),cy:Y(y),r:2.55});const label=`(${x}, ${y}) · ${raw} mod ${m} = ${y}`;add(c,'title',{},label);c.addEventListener('pointerenter',()=>read.textContent=label);c.addEventListener('click',()=>read.textContent=label);}
+read.textContent='점을 가리키면 실제 좌표 표시';}
+function update(){const a=+$('a').value,b=+$('b').value,m=+$('m').value;$('mv').value=m;$('av').value=a;$('bv').value=b;$('customtitle').textContent=`직접 관측: y = (${a}x + ${b}) mod ${m}`;draw($('custom'),a,b,m,$('customread'));}
+for(const [a,b,m] of [[2,0,7],[3,1,12],[5,1,17]]){const card=document.createElement('article');const h=document.createElement('h2');h.textContent=`a=${a}, b=${b}, m=${m}`;card.append(h);const svg=add(card,'svg',{viewBox:'0 0 360 360',role:'img','aria-label':`a=${a}, b=${b}, m=${m} 모듈러 점 좌표`});const read=document.createElement('div');read.className='readout';card.append(read);$('examples').append(card);draw(svg,a,b,m,read);}
+$('a').addEventListener('input',update);$('b').addEventListener('input',update);$('m').addEventListener('input',update);$('reset').addEventListener('click',()=>{$('a').value=3;$('b').value=1;$('m').value=12;update();});update();
+</script></html>
